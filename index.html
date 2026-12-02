@@ -328,8 +328,9 @@ table.inv td.act .link { margin-left: 12px; }
   function calc(inv) {
     var sub = inv.items.reduce(function (a, i) { return a + toPaise(i.amount); }, 0);
     var rate = Number(inv.taxRate) || 0;
-    var tax = inv.gst ? Math.round(sub * rate / 100) : 0;
-    return { sub: sub, tax: tax, total: sub + tax + (inv.gst ? tax : 0) };
+    /* GST and the final amount are rounded to whole rupees, as in the Excel sheet */
+    var tax = inv.gst ? Math.round(sub * rate / 10000) * 100 : 0;
+    return { sub: sub, tax: tax, total: Math.round((sub + tax + (inv.gst ? tax : 0)) / 100) * 100 };
   }
 
   /* ---------- the invoice sheet ---------- */
